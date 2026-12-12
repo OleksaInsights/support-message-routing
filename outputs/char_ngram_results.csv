@@ -1,0 +1,5 @@
+Model (character n-grams),Test accuracy (%),5-fold CV accuracy (%),With extra typos (%),Placeholder messages: real details (%)
+Multinomial Naive Bayes,99.5,98.4 ± 0.4,99.5,96.5
+Decision Tree,93.9,95.6 ± 0.8,88.9,59.6
+Random Forest,99.3,99.4 ± 0.4,97.7,98.2
+KNN (K=5),99.3,99.2 ± 0.4,98.9,93.0
