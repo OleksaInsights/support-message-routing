@@ -1,6 +1,6 @@
 Model,Accuracy (%),Weighted F1 (%),Most confused pair,Errors (of 440),Train + predict (s)
-Dummy (baseline),9.1,1.5,all predicted as one category,400,0.01
-Multinomial Naive Bayes,99.5,99.5,ACCOUNT / PAYMENT (1 mistake),2,0.01
-Decision Tree,94.1,94.2,CONTACT / ORDER (5 mistakes),26,0.03
-Random Forest,98.6,98.6,ACCOUNT / PAYMENT (1 mistake),6,0.32
-KNN (K=5),98.4,98.4,ACCOUNT / INVOICE (2 mistakes),7,0.02
+Baseline (DummyClassifier),9.1,1.5,all predicted as one category,400,0.01
+Naive Bayes (MultinomialNB),99.5,99.5,ACCOUNT / PAYMENT (1 mistake),2,0.02
+Decision Tree (DecisionTreeClassifier),94.1,94.2,CONTACT / ORDER (5 mistakes),26,0.03
+Random Forest (RandomForestClassifier),98.6,98.6,ACCOUNT / PAYMENT (1 mistake),6,0.33
+"KNN, K=5 (KNeighborsClassifier)",98.4,98.4,ACCOUNT / INVOICE (2 mistakes),7,0.03

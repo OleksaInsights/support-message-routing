@@ -15,16 +15,19 @@ A busy support team receives thousands of messages a day. If each message must b
 - **Support staff** spend their time sorting and forwarding instead of solving problems.
 - **The business** pays for this manual work and risks lower customer satisfaction.
 
-**What routing brings.** A tool that parses customer support messages and identifies those that need escalation to a staff member. Simple, common questions are routed automatically to the right team or answered by a chatbot, while unclear or urgent messages go to a person. This should result in speedy resolution of client queries and make sure that the most urgent ones are dealt with in a timely manner, which supports customer satisfaction. The expected benefits are faster replies, lower costs, and staff who are free for difficult cases.
+**What routing brings.** A tool that parses customer support messages and identifies those that need escalation to a staff member. Simple, common questions are routed automatically to the department responsible for the case (for example billing or logistics) or answered by a chatbot, while unclear or urgent messages go to a person. This should result in speedy resolution of client queries and make sure that the most urgent ones are dealt with in a timely manner, which supports customer satisfaction. The expected benefits are faster replies, lower costs, and staff who are free for difficult cases.
 
 ## 2. How the system works
 
-![Routing flowchart: message → text to numbers → model → confidence check → right team or chatbot, or a human when the model is unsure](../outputs/flowchart.png)
+![Routing flowchart: message → text to numbers → model → confidence check → responsible department or chatbot, or a human agent when the model is unsure](../outputs/flowchart.png)
 
 1. A customer message arrives.
 2. TF-IDF turns the text into numbers (word weights).
 3. The classification model predicts a category and how sure it is.
-4. If it is sure, the message goes to the right team or a chatbot; if it is unsure, a person reads and routes it.
+4. If it is sure, the message goes to the department responsible for the case (for example the billing team for payments and refunds, the logistics team for deliveries), or a chatbot answers simple questions.
+5. If it is unsure, a human agent reads the message and forwards it to the right department.
+
+The model only replaces the sorting of messages; solving the customer's problem stays with the responsible department.
 
 ## 3. Data
 
@@ -39,7 +42,7 @@ A busy support team receives thousands of messages a day. If each message must b
 | Placeholders | 292 messages, e.g. `{{Order Number}}` (138), `{{Person Name}}` (74) |
 | Swear words | 124 messages (*damn*, *bloody* …) |
 
-- **Balanced data:** every category has 200 messages, so accuracy is a fair measure. A model that always guesses one category scores about 9%.
+- **Balanced data:** every category has 200 messages, so accuracy is a fair measure. A model that always gives the same answer without reading the message, like a receptionist who forwards everything to one team, is right only for that team's messages: 1 message in 11 (40 of the 440 test messages), which is 9.1%. This is the baseline (DummyClassifier) that every useful model must beat.
 - **Category names:** the file uses CANCEL, SUBSCRIPTION and SHIPPING where the brief says CANCELLATION_FEE, NEWSLETTER and SHIPPING_ADDRESS; we use the file's names.
 - **Synthetic but realistic:** the messages were generated from real customer texts and checked by language experts. They contain typos, informal language and rude wording, but no real customer data.
 - **Limitation:** placeholders are an easy clue (`{{Order Number}}` appears almost only in ORDER), and real inboxes are unbalanced and messier.
@@ -52,11 +55,11 @@ A busy support team receives thousands of messages a day. If each message must b
 
 | Model | How it works | Fit for short texts |
 |---|---|---|
-| DummyClassifier | Always predicts the most frequent category. | Baseline only (~9%). |
-| Multinomial Naive Bayes | Learns how likely each word is in each category. | Very good: built for word counts, fast. |
-| Decision Tree | A chain of yes/no questions about single words. | Limited: one missing or misspelt word changes the path. |
-| Random Forest | Many trees vote. | Good, but slower and harder to explain. |
-| KNN (K=5) | Majority category of the 5 most similar messages. | Good here, but slow with large volumes. |
+| Baseline (DummyClassifier) | Always predicts the most frequent category. | Baseline only (~9%). |
+| Naive Bayes (MultinomialNB) | Learns how likely each word is in each category. | Very good: built for word counts, fast. |
+| Decision Tree (DecisionTreeClassifier) | A chain of yes/no questions about single words. | Limited: one missing or misspelt word changes the path. |
+| Random Forest (RandomForestClassifier) | Many trees vote. | Good, but slower and harder to explain. |
+| KNN, K=5 (KNeighborsClassifier) | Majority category of the 5 most similar messages. | Good here, but slow with large volumes. |
 
 - **Extra checks:** 5-fold cross-validation; a test set with extra typos; placeholder messages with real-looking details (e.g. *purchase 48213*); character n-grams as an improvement.
 
@@ -64,13 +67,13 @@ A busy support team receives thousands of messages a day. If each message must b
 
 | Model | Accuracy (%) | Weighted F1 (%) | Most confused pair |
 |---|---:|---:|---|
-| Dummy (baseline) | 9.1 | 1.5 | all predicted as one category |
-| **Multinomial Naive Bayes** | **99.5** | **99.5** | ACCOUNT / PAYMENT (1 mistake) |
-| Decision Tree | 94.1 | 94.2 | CONTACT / ORDER (5 mistakes) |
-| Random Forest | 98.6 | 98.6 | ACCOUNT / PAYMENT (1 mistake) |
-| KNN (K=5) | 98.4 | 98.4 | ACCOUNT / INVOICE (2 mistakes) |
+| Baseline (DummyClassifier) | 9.1 | 1.5 | all predicted as one category |
+| **Naive Bayes (MultinomialNB)** | **99.5** | **99.5** | ACCOUNT / PAYMENT (1 mistake) |
+| Decision Tree (DecisionTreeClassifier) | 94.1 | 94.2 | CONTACT / ORDER (5 mistakes) |
+| Random Forest (RandomForestClassifier) | 98.6 | 98.6 | ACCOUNT / PAYMENT (1 mistake) |
+| KNN, K=5 (KNeighborsClassifier) | 98.4 | 98.4 | ACCOUNT / INVOICE (2 mistakes) |
 
-![Confusion matrix of the chosen model, Multinomial Naive Bayes](../outputs/cm_multinomial_naive_bayes.png)
+![Confusion matrix of the chosen model, Naive Bayes (MultinomialNB)](../outputs/cm_multinomial_naive_bayes.png)
 
 The confusion matrices of all five models are in the appendix and in the `outputs/` folder.
 
@@ -78,10 +81,10 @@ The confusion matrices of all five models are in the appendix and in the `output
 
 | Model | 5-fold CV accuracy (%) | With extra typos (%) | Placeholder messages with real details (%) |
 |---|---:|---:|---:|
-| Multinomial Naive Bayes | 98.4 ± 0.3 | 99.5 | 96.5 |
-| Decision Tree | 94.0 ± 0.7 | 87.3 | 80.7 |
-| Random Forest | 98.5 ± 0.6 | 96.4 | 91.2 |
-| KNN (K=5) | 97.3 ± 0.4 | 98.0 | 86.0 |
+| Naive Bayes (MultinomialNB) | 98.4 ± 0.3 | 99.5 | 96.5 |
+| Decision Tree (DecisionTreeClassifier) | 94.0 ± 0.7 | 87.3 | 80.7 |
+| Random Forest (RandomForestClassifier) | 98.5 ± 0.6 | 96.4 | 91.2 |
+| KNN, K=5 (KNeighborsClassifier) | 97.3 ± 0.4 | 98.0 | 86.0 |
 
 On the placeholder messages, all models scored 100% while the tags were present.
 
@@ -97,18 +100,18 @@ On the placeholder messages, all models scored 100% while the tags were present.
 
 ## 7. Chosen model
 
-**Multinomial Naive Bayes with word TF-IDF.**
+**Naive Bayes (MultinomialNB) with word TF-IDF.**
 
 - **Accuracy:** highest on the test set (99.5%, 2 mistakes in 440) and 98.4% in cross-validation, level with the best other models.
 - **Speed:** trains and predicts in a fraction of a second; Random Forest is many times slower, and KNN compares every new message with all stored ones.
 - **Explainability:** for each category we can list the words that drive the decision, so staff can understand why a message was routed.
 - **Robustness:** hardly affected by extra typos, and loses the least when placeholders are replaced by real details.
 
-Random Forest with character n-grams is a close alternative if real messages contain many more typos, but it is slower and harder to explain.
+Random Forest (RandomForestClassifier) with character n-grams is a close alternative if real messages contain many more typos, but it is slower and harder to explain.
 
 ## 8. Most important words
 
-Words that are much more likely in a category than in the others (Naive Bayes):
+Words that are much more likely in a category than in the others (Naive Bayes, MultinomialNB):
 
 | Rank | REFUND | PAYMENT | ORDER | CANCEL |
 |---:|---|---|---|---|
@@ -151,8 +154,8 @@ Bitext Innovations. (2024). *Bitext Customer Service Tagged Training Dataset for
 
 ## Appendix: confusion matrices
 
-![Dummy (baseline)](../outputs/cm_dummy_baseline.png) ![Multinomial Naive Bayes](../outputs/cm_multinomial_naive_bayes.png)
+![Baseline (DummyClassifier)](../outputs/cm_dummy_baseline.png) ![Naive Bayes (MultinomialNB)](../outputs/cm_multinomial_naive_bayes.png)
 
-![Decision Tree](../outputs/cm_decision_tree.png) ![Random Forest](../outputs/cm_random_forest.png)
+![Decision Tree (DecisionTreeClassifier)](../outputs/cm_decision_tree.png) ![Random Forest (RandomForestClassifier)](../outputs/cm_random_forest.png)
 
-![KNN (K=5)](../outputs/cm_knn_k_5.png)
+![KNN, K=5 (KNeighborsClassifier)](../outputs/cm_knn_k_5.png)

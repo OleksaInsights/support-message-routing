@@ -1,5 +1,5 @@
 Model,Test accuracy (%),5-fold CV accuracy (%),With extra typos (%),Placeholder messages: tags (%),Placeholder messages: real details (%)
-Multinomial Naive Bayes,99.5,98.4 ± 0.3,99.5,100.0,96.5
-Decision Tree,94.1,94.0 ± 0.7,87.3,100.0,80.7
-Random Forest,98.6,98.5 ± 0.6,96.4,100.0,91.2
-KNN (K=5),98.4,97.3 ± 0.4,98.0,100.0,86.0
+Naive Bayes (MultinomialNB),99.5,98.4 ± 0.3,99.5,100.0,96.5
+Decision Tree (DecisionTreeClassifier),94.1,94.0 ± 0.7,87.3,100.0,80.7
+Random Forest (RandomForestClassifier),98.6,98.5 ± 0.6,96.4,100.0,91.2
+"KNN, K=5 (KNeighborsClassifier)",98.4,97.3 ± 0.4,98.0,100.0,86.0
