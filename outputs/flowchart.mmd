@@ -1,0 +1,11 @@
+flowchart LR
+    A["Customer message<br/>e.g. 'where is my refund?'"] --> B["Text to numbers<br/>(TF-IDF word weights)"]
+    B --> C["Classification model<br/>(Multinomial Naive Bayes)"]
+    C --> D{"Is the model sure?<br/>confidence above threshold"}
+    D -- "yes" --> E["Predicted category<br/>ORDER, REFUND, PAYMENT ..."]
+    E --> F["Right support team"]
+    E --> G["Chatbot answers<br/>simple questions"]
+    D -- "no, unsure" --> H["Human agent<br/>reads and routes it"]
+    style H fill:#fde2dc,stroke:#c53a3a
+    style F fill:#e3f6f6,stroke:#12806a
+    style G fill:#e3f6f6,stroke:#12806a
