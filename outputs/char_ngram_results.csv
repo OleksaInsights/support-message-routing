@@ -1,5 +1,5 @@
-Model (character n-grams),Test accuracy (%),5-fold CV accuracy (%),With extra typos (%),Placeholder messages: real details (%)
-Naive Bayes (MultinomialNB),99.5,98.4 ± 0.4,99.5,96.5
-Decision Tree (DecisionTreeClassifier),93.9,95.6 ± 0.8,88.9,59.6
-Random Forest (RandomForestClassifier),99.3,99.4 ± 0.4,97.7,98.2
-"KNN, K=5 (KNeighborsClassifier)",99.3,99.2 ± 0.4,98.9,93.0
+Model (character n-grams),Test accuracy (%),10-fold CV accuracy (%),With extra typos (%),Placeholder messages: real details (%)
+Naive Bayes (MultinomialNB),99.5,98.5 ± 0.6,99.5,96.5
+Decision Tree (DecisionTreeClassifier),93.9,95.6 ± 1.0,88.9,59.6
+Random Forest (RandomForestClassifier),99.3,99.5 ± 0.5,97.7,98.2
+"KNN, K=5 (KNeighborsClassifier)",99.3,99.2 ± 0.3,98.9,93.0

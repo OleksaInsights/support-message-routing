@@ -35,19 +35,23 @@ The same flowchart is saved as an image in [`outputs/flowchart.png`](outputs/flo
 
 ## Results in short
 
-Test set of 440 messages (40 per category), 80/20 stratified split, `random_state=42`.
+We test in two ways:
+- **Test set:** 80/20 stratified split (`random_state=42`), 440 test messages the model never sees during training. This is the final check of the chosen model.
+- **10-fold cross-validation** on all 2,200 messages. Every message is tested once; this is the fair way to compare the models, and it is the method WEKA uses.
 
 The baseline (DummyClassifier) always gives the same answer without reading the message, like a receptionist who forwards everything to one team. With 11 equally large categories it is right for only 1 message in 11 (40 of 440 test messages), which is 9.1%. Every useful model must beat this clearly.
 
-| Model | Accuracy (%) | Weighted F1 (%) | Most confused pair |
-|---|---:|---:|---|
-| Baseline (DummyClassifier) | 9.1 | 1.5 | all predicted as one category |
-| **Naive Bayes (MultinomialNB)** | **99.5** | **99.5** | ACCOUNT / PAYMENT (1 mistake) |
-| Decision Tree (DecisionTreeClassifier) | 94.1 | 94.2 | CONTACT / ORDER (5 mistakes) |
-| Random Forest (RandomForestClassifier) | 98.6 | 98.6 | ACCOUNT / PAYMENT (1 mistake) |
-| KNN, K=5 (KNeighborsClassifier) | 98.4 | 98.4 | ACCOUNT / INVOICE (2 mistakes) |
+| Model | Test set: accuracy (%) | Test set: most confused pair | 10-fold CV: accuracy (%) | WEKA, 10-fold CV (%) |
+|---|---:|---|---:|---:|
+| Baseline (DummyClassifier) | 9.1 | all predicted as one category | 9.1 ± 0.0 | 9.09 (ZeroR) |
+| **Naive Bayes (MultinomialNB)** | **99.5** | ACCOUNT / PAYMENT (1 mistake) | **98.6 ± 0.6** | 97.96 (NaiveBayesMultinomial) |
+| Decision Tree (DecisionTreeClassifier) | 94.1 | CONTACT / ORDER (5 mistakes) | 94.6 ± 1.8 | 95.9 (J48) |
+| Random Forest (RandomForestClassifier) | 98.6 | ACCOUNT / PAYMENT (1 mistake) | 98.4 ± 0.7 | 98.09 (RandomForest) |
+| KNN, K=5 (KNeighborsClassifier) | 98.4 | ACCOUNT / INVOICE (2 mistakes) | 97.5 ± 0.6 | 92.32 (IBk) |
 
-Chosen model: **Naive Bayes (MultinomialNB)**, the most accurate, the fastest and the easiest to explain. The notebook also checks robustness (cross-validation, extra typos, real-looking order numbers and names) and tests character n-grams as an improvement. On clean, synthetic data these scores are an upper limit; real messages will score lower.
+The WEKA results (last column) come from our group member Cormac and are reported as he made them; his outputs are in [`weka/`](weka/). Naive Bayes and Random Forest are equally accurate in both tools (the differences are smaller than the ± spread). IBk scores lower mainly because WEKA's default word features are not TF-IDF weighted or normalised; the notebook (section 10) reproduces this in Python.
+
+Chosen model: **Naive Bayes (MultinomialNB)**: level with Random Forest in accuracy, but faster and easier to explain. The notebook also checks robustness (extra typos, real-looking order numbers and names) and tests character n-grams as an improvement. On clean, synthetic data these scores are an upper limit; real messages will score lower.
 
 ## Repository structure
 
@@ -60,11 +64,14 @@ support-message-routing/
 ├── outputs/                     charts and tables created by the notebook
 │   ├── flowchart.png
 │   ├── results_table.csv
+│   ├── test_set_vs_cross_validation.csv
+│   ├── python_vs_weka.csv
 │   ├── cm_*.png                 one confusion matrix per model
 │   ├── robustness_checks.csv
 │   ├── char_ngram_results.csv
 │   └── top_words_naive_bayes.csv / .png
 ├── report/                      the project report (Markdown and Word)
+├── weka/                        WEKA analysis by Cormac (report, outputs, comparison sheet)
 ├── requirements.txt
 └── README.md
 ```

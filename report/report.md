@@ -2,8 +2,8 @@
 
 *AI for Business, final project 1 (Python)*
 
-**Group members:** _to be added_  
-**Code:** https://github.com/OleksaInsights/support-message-routing (notebook: `notebook/routing.ipynb`)
+**Group members:** Cormac and Oleksandra  
+**Code:** https://github.com/OleksaInsights/support-message-routing (Python notebook: `notebook/routing.ipynb`; WEKA outputs: `weka/`)
 
 ## 1. Business problem
 
@@ -49,7 +49,10 @@ The model only replaces the sorting of messages; solving the customer's problem 
 
 ## 4. Method
 
-- **Split:** 80% training (1,760 messages), 20% testing (440 messages, 40 per category), stratified by category, `random_state=42`.
+- **Two ways of testing:**
+  - **Test set:** 80% training (1,760 messages), 20% testing (440 messages, 40 per category), stratified by category, `random_state=42`.
+  - **10-fold cross-validation:** all 2,200 messages cut into 10 parts; train on 9, test on the 10th, ten times, so every message is tested once (as in WEKA).
+- **Two tools:** Python (scikit-learn) and WEKA. Both use the same data and the same five model types.
 - **Text to numbers:** TF-IDF gives each word in a message a weight. Words that are rare across messages but present in this one (*refund*, *invoice*) weigh more than common words (*I*, *help*). The vocabulary is learned from the training set only.
 - **Models:**
 
@@ -61,17 +64,27 @@ The model only replaces the sorting of messages; solving the customer's problem 
 | Random Forest (RandomForestClassifier) | Many trees vote. | Good, but slower and harder to explain. |
 | KNN, K=5 (KNeighborsClassifier) | Majority category of the 5 most similar messages. | Good here, but slow with large volumes. |
 
-- **Extra checks:** 5-fold cross-validation; a test set with extra typos; placeholder messages with real-looking details (e.g. *purchase 48213*); character n-grams as an improvement.
+- **Extra checks:** a test set with extra typos; placeholder messages with real-looking details (e.g. *purchase 48213*); character n-grams as an improvement.
 
 ## 5. Results
 
-| Model | Accuracy (%) | Weighted F1 (%) | Most confused pair |
-|---|---:|---:|---|
-| Baseline (DummyClassifier) | 9.1 | 1.5 | all predicted as one category |
-| **Naive Bayes (MultinomialNB)** | **99.5** | **99.5** | ACCOUNT / PAYMENT (1 mistake) |
-| Decision Tree (DecisionTreeClassifier) | 94.1 | 94.2 | CONTACT / ORDER (5 mistakes) |
-| Random Forest (RandomForestClassifier) | 98.6 | 98.6 | ACCOUNT / PAYMENT (1 mistake) |
-| KNN, K=5 (KNeighborsClassifier) | 98.4 | 98.4 | ACCOUNT / INVOICE (2 mistakes) |
+We test in two ways, because each answers a different question:
+
+| | Test set (80/20 split) | 10-fold cross-validation |
+|-----------|----------------------|----------------------|
+| **Question it answers** | Does the chosen model work on messages it has never seen? (final check) | Which model is best? (fair comparison) |
+| **Strength** | Test messages stay untouched while the model is chosen, so the final score is honest. Also used for the confusion matrices and the robustness checks. | Every message is tested once, and the ± shows how much the score moves. Differences smaller than the ± are not real. |
+| **Weakness** | Only 440 messages: one message changes the score by 0.23 points, so it can be lucky. | No untouched final exam. |
+
+| Model | Test set: accuracy (%) | Test set: weighted F1 (%) | Test set: most confused pair | 10-fold CV: accuracy (%) | 10-fold CV: weighted F1 (%) |
+|------------------------------|----------:|----------:|------------------|------------:|------------:|
+| Baseline (DummyClassifier) | 9.1 | 1.5 | all predicted as one category | 9.1 ± 0.0 | 1.5 ± 0.0 |
+| **Naive Bayes (MultinomialNB)** | **99.5** | **99.5** | ACCOUNT / PAYMENT (1 mistake) | **98.6 ± 0.6** | **98.6 ± 0.6** |
+| Decision Tree (DecisionTreeClassifier) | 94.1 | 94.2 | CONTACT / ORDER (5 mistakes) | 94.6 ± 1.8 | 94.6 ± 1.8 |
+| Random Forest (RandomForestClassifier) | 98.6 | 98.6 | ACCOUNT / PAYMENT (1 mistake) | 98.4 ± 0.7 | 98.4 ± 0.7 |
+| KNN, K=5 (KNeighborsClassifier) | 98.4 | 98.4 | ACCOUNT / INVOICE (2 mistakes) | 97.5 ± 0.6 | 97.5 ± 0.7 |
+
+Both methods give the same ranking. The test set makes Naive Bayes look clearly best (99.5%); cross-validation shows that Naive Bayes (98.6%) and Random Forest (98.4%) are level within the normal spread. The 99.5% was partly a lucky split; the honest estimate for new messages of this kind is about 98.5%.
 
 ![Confusion matrix of the chosen model, Naive Bayes (MultinomialNB)](../outputs/cm_multinomial_naive_bayes.png)
 
@@ -79,18 +92,40 @@ The confusion matrices of all five models are in the appendix and in the `output
 
 **Robustness checks**
 
-| Model | 5-fold CV accuracy (%) | With extra typos (%) | Placeholder messages with real details (%) |
-|---|---:|---:|---:|
-| Naive Bayes (MultinomialNB) | 98.4 ± 0.3 | 99.5 | 96.5 |
-| Decision Tree (DecisionTreeClassifier) | 94.0 ± 0.7 | 87.3 | 80.7 |
-| Random Forest (RandomForestClassifier) | 98.5 ± 0.6 | 96.4 | 91.2 |
-| KNN, K=5 (KNeighborsClassifier) | 97.3 ± 0.4 | 98.0 | 86.0 |
+Two checks on the test set make the messages more like a real inbox:
+
+| Model | Test set (%) | With extra typos (%) | Placeholder messages with real details (%) |
+|------------------------------|----------:|----------:|---------------:|
+| Naive Bayes (MultinomialNB) | 99.5 | 99.5 | 96.5 |
+| Decision Tree (DecisionTreeClassifier) | 94.1 | 87.3 | 80.7 |
+| Random Forest (RandomForestClassifier) | 98.6 | 96.4 | 91.2 |
+| KNN, K=5 (KNeighborsClassifier) | 98.4 | 98.0 | 86.0 |
 
 On the placeholder messages, all models scored 100% while the tags were present.
 
-**Extra: character n-grams.** Cutting words into 2–5-letter pieces helps with typos: Random Forest reaches 99.4% and KNN 99.2% in cross-validation, and both become more robust to typos. Naive Bayes stays at the same level, and the character-based Decision Tree breaks down on real details (about 60%).
+**Extra: character n-grams.** Cutting words into 2–5-letter pieces helps with typos: Random Forest reaches 99.5% and KNN 99.2% in 10-fold cross-validation, and both become more robust to typos. Naive Bayes stays at the same level, and the character-based Decision Tree breaks down on real details (about 60%).
 
-## 6. Interpretation
+## 6. Comparison of Python and WEKA
+
+Cormac ran the same task in WEKA (StringToWordVector with ZeroR, NaiveBayesMultinomial, J48, RandomForest and IBk, 10-fold cross-validation); his results are shown as he reported them, and his full outputs are in the `weka/` folder. To explain the differences, we repeated the 10-fold cross-validation in Python twice: with our TF-IDF, and with word features set up like WEKA's defaults (a word only counts as present or absent; no TF-IDF weighting, no length normalisation).
+
+| Python model | WEKA model | WEKA accuracy (%) | WEKA weighted F (%) | Python, WEKA-style words (%) | Python, TF-IDF (%) |
+|--------------------------|----------------------|--------:|--------:|-----------:|-----------:|
+| Baseline (DummyClassifier) | ZeroR | 9.09 | n/a | 9.1 ± 0.0 | 9.1 ± 0.0 |
+| Naive Bayes (MultinomialNB) | NaiveBayesMultinomial | 97.96 | 97.9 | 98.6 ± 0.8 | 98.6 ± 0.6 |
+| Decision Tree (DecisionTreeClassifier) | J48 | 95.9 | 95.9 | 95.3 ± 1.2 | 94.6 ± 1.8 |
+| Random Forest (RandomForestClassifier) | RandomForest | 98.09 | 98.1 | 98.5 ± 0.6 | 98.4 ± 0.7 |
+| KNN, K=5 (KNeighborsClassifier) | IBk | 92.32 | 92.3 | 93.5 ± 1.7 | 97.5 ± 0.6 |
+
+**Why the numbers differ**
+
+1. **The way of testing.** WEKA's numbers come from 10-fold cross-validation, our first table from one test set. Compared with the same method, the results are very close.
+2. **Turning text into numbers.** WEKA's default only records whether a word is present; TF-IDF also weighs rare, telling words higher and makes short and long messages comparable. This matters most for KNN (IBk), which measures the distance between messages: with WEKA-style words, Python's KNN drops to 93.5%, close to IBk's 92.3%, while with TF-IDF it reaches 97.5%. The gap comes from the preprocessing, not from the tool.
+3. **Slightly different algorithms.** WEKA's J48 prunes its tree (removes branches that do not help), while scikit-learn's DecisionTreeClassifier grows the full tree, so J48 does a little better. WEKA's RandomForest also has different default settings.
+
+**Naive Bayes or Random Forest?** WEKA put Random Forest 0.13 points ahead (about 3 messages in 2,200); Python's cross-validation puts Naive Bayes 0.2 points ahead. Both differences are smaller than the normal spread between folds (about ± 0.6), so the two tools agree: **Naive Bayes and Random Forest are equally accurate on this data.** The choice between them therefore rests on speed and explainability (section 8).
+
+## 7. Interpretation
 
 - **All real models beat the baseline by far.** Naive Bayes, Random Forest and KNN reach 98–99.5%; the Decision Tree 94%.
 - **Why alike categories get confused.** Mistakes happen where categories share words. *Cancel* appears in CANCEL, ACCOUNT, SUBSCRIPTION and ORDER; *update* and *address* in SHIPPING and ACCOUNT; *order* in ORDER and DELIVERY. The two Naive Bayes mistakes: *"I don't know how I can inform of problems with sign-up"* (ACCOUNT → PAYMENT, because *inform of problems* is typical for payment issues) and *"how to update my personal info"* (ACCOUNT → SHIPPING, because of *update*). The Decision Tree sends delivery questions such as *"when my order is going to arrive"* to ORDER.
@@ -98,18 +133,18 @@ On the placeholder messages, all models scored 100% while the tags were present.
 - **Why real results will be lower.** The data is balanced, each message has one topic, placeholders give easy clues, and the phrasing is repetitive. Replacing placeholders with real details already lowers accuracy (Decision Tree 100% → 81%, KNN → 86%). Real inboxes are unbalanced, mix several topics in one message, and use other languages and company-specific terms. The 99% is an upper limit; the model must be retrained and tested on the company's own messages before going live.
 - **Confidence.** On the test set the model's median confidence is 80%. On four freely written new messages it chose sensible categories but with only 25–55% confidence. With a 50% threshold, about 91% of test messages would be routed automatically and the rest would go to a person.
 
-## 7. Chosen model
+## 8. Chosen model
 
 **Naive Bayes (MultinomialNB) with word TF-IDF.**
 
-- **Accuracy:** highest on the test set (99.5%, 2 mistakes in 440) and 98.4% in cross-validation, level with the best other models.
+- **Accuracy:** the most accurate model in 10-fold cross-validation (98.6%), level with Random Forest (98.4%) within the normal spread, and only 2 mistakes in 440 on the untouched test set (99.5%). WEKA confirms that the two models are equally accurate.
 - **Speed:** trains and predicts in a fraction of a second; Random Forest is many times slower, and KNN compares every new message with all stored ones.
 - **Explainability:** for each category we can list the words that drive the decision, so staff can understand why a message was routed.
 - **Robustness:** hardly affected by extra typos, and loses the least when placeholders are replaced by real details.
 
 Random Forest (RandomForestClassifier) with character n-grams is a close alternative if real messages contain many more typos, but it is slower and harder to explain.
 
-## 8. Most important words
+## 9. Most important words
 
 Words that are much more likely in a category than in the others (Naive Bayes, MultinomialNB):
 
@@ -130,25 +165,31 @@ Words that are much more likely in a category than in the others (Naive Bayes, M
 
 These are the words a human agent would look for. *Number* in the ORDER list comes from the `{{Order Number}}` placeholder, which confirms the placeholder clue described above.
 
-## 9. Ethics
+## 10. Ethics
 
-> _To be written by the group (step 2): three short paragraphs, each with an issue and a solution. Options from the brief: privacy, fairness to customers who write with typos or in a second language, transparency, human control, offensive messages._
+**Privacy.** While the sample dataset includes anonymised messages, real support messages contain sensitive personal data such as names, addresses and order details. To protect customer privacy, one could consider anonymising messages when being analysed. Attaching an id to each customer and message would allow for the anonymised message to remain linked to the customer, allowing for them to be contacted regarding their query should it prove appropriate to do so.
 
-## 10. Creative ideas
+**Fairness.** Fairness is another concern, as messages from customers who do not use standardised language are more likely to be incorrectly routed. To address this concern, the model could build a reference dataset of common colloquialisms and misspellings. This could then be used to normalise language in messages prior to analysis.
 
-> _To be written by the group (step 2): two ideas that make the system more useful, for example automatic first replies, marking complaints as urgent, or sending unclear messages to a person._
+**Transparency.** In terms of transparency, customers should be informed that they are dealing with an automated system, and they should always be given the option to contact a human. This is especially the case for complaints, which may contain angry or abusive language, which will require careful and respectful handling.
 
-## 11. Contributions
+## 11. Creative ideas
+
+**Automatic answers to simple questions.** Improvements on the model might include developing an automated parsing system that will answer simple, known questions (e.g. account status or details) automatically.
+
+**Identifying urgent cases.** An analytical model for identifying urgent cases, be they potential complaints or emergency situations, would allow for those cases to be prioritised.
+
+**Multiple languages.** Another potential improvement would be to diversify the model's training data and analytical framework by including messages and input in multiple languages.
+
+## 12. Contributions
 
 | Group member | Main responsibilities | Evidence (sections, commits, files) | Contribution (%) |
 |---|---|---|---:|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| Cormac | WEKA analysis of the five models (10-fold cross-validation), introduction, ethics, creative ideas | Sections 6, 10, 11; `weka/` folder |  |
+| Oleksandra | Python analysis (notebook, five models, two ways of testing, robustness checks, Python vs WEKA check), GitHub repository, report | Sections 1–9; `notebook/routing.ipynb`, `outputs/`, `report/` |  |
 | **Total** |  |  | **100** |
 
-## 12. Dataset credit
+## 13. Dataset credit
 
 Bitext Innovations. (2024). *Bitext Customer Service Tagged Training Dataset for LLM-based Virtual Assistants* [Dataset]. Hugging Face. https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset (licence CDLA-Sharing-1.0).
 

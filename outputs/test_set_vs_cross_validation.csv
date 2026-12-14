@@ -1,0 +1,6 @@
+Model,Test set: accuracy (%),Test set: weighted F1 (%),10-fold CV: accuracy (%),10-fold CV: weighted F1 (%)
+Baseline (DummyClassifier),9.1,1.5,9.1 ± 0.0,1.5 ± 0.0
+Naive Bayes (MultinomialNB),99.5,99.5,98.6 ± 0.6,98.6 ± 0.6
+Decision Tree (DecisionTreeClassifier),94.1,94.2,94.6 ± 1.8,94.6 ± 1.8
+Random Forest (RandomForestClassifier),98.6,98.6,98.4 ± 0.7,98.4 ± 0.7
+"KNN, K=5 (KNeighborsClassifier)",98.4,98.4,97.5 ± 0.6,97.5 ± 0.7

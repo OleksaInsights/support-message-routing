@@ -1,0 +1,6 @@
+Model (Python),WEKA model,WEKA accuracy (%),WEKA weighted F (%),"Python, WEKA-style words (%)","Python, TF-IDF (%)"
+Baseline (DummyClassifier),ZeroR,9.09,n/a,9.1 ± 0.0,9.1 ± 0.0
+Naive Bayes (MultinomialNB),NaiveBayesMultinomial,97.96,97.9,98.6 ± 0.8,98.6 ± 0.6
+Decision Tree (DecisionTreeClassifier),J48,95.9,95.9,95.3 ± 1.2,94.6 ± 1.8
+Random Forest (RandomForestClassifier),RandomForest,98.09,98.1,98.5 ± 0.6,98.4 ± 0.7
+"KNN, K=5 (KNeighborsClassifier)",IBk,92.32,92.3,93.5 ± 1.7,97.5 ± 0.6
