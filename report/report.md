@@ -173,6 +173,12 @@ These are the words a human agent would look for. *Number* in the ORDER list com
 
 **Transparency.** In terms of transparency, customers should be informed that they are dealing with an automated system, and they should always be given the option to contact a human. This is especially the case for complaints, which may contain angry or abusive language, which will require careful and respectful handling.
 
+**Legal: GDPR and the EU AI Act.** Support messages contain personal data, so the GDPR applies. They may only be used to handle the customer's request (purpose limitation), only what is needed should be kept (data minimisation), and messages and training copies need a fixed deletion period. Routing a message is not a decision with legal or similarly significant effects on the customer (Article 22 GDPR), and it stays that way only if decisions such as refunds, complaints or account closures are still made by people. Since 2 August 2026, Article 50 of the EU AI Act requires that people are told when they interact directly with an AI system; in our design this applies to the chatbot answers, not to the routing in the background. Mitigations: a data protection check before launch together with the data protection officer, anonymised messages for training (as proposed above), a fixed deletion period, a clear notice such as "You are chatting with an automated assistant", and a privacy notice that explains the automated routing.
+
+**Customer experience.** Automation should make service faster without making customers feel handled by a machine. The risks are a customer stuck in a loop with a chatbot that cannot help, a standard automatic reply to an emotional complaint, and a message waiting in the wrong queue without the customer knowing. Mitigations: a visible "talk to a person" option at every step; automatic answers only for simple factual questions (for example INVOICE or SUBSCRIPTION), never for complaints; a confirmation of receipt with the expected response time; and measuring customer outcomes, not only model accuracy: time to first reply, how often a message has to be passed on, repeat contacts, and customer satisfaction (CSAT) after the case is closed.
+
+**Effect on staff.** The work of support agents shifts from sorting messages to solving problems. This can make the job more meaningful, but it can also create fear of being replaced. There is also a risk that agents accept the model's label without reading the message (automation bias). Mitigations: involve agents in setting up and testing the system, because they know which messages are hard; show the model's confidence next to every label, so that unsure cases are read carefully; train staff on what the model can and cannot do, using case studies of real misrouted messages (such as *"how to update my personal info"*, which the model sent to SHIPPING instead of ACCOUNT); and communicate clearly that the model replaces the sorting, not the people.
+
 ## 11. Creative ideas
 
 **Automatic answers to simple questions.** Improvements on the model might include developing an automated parsing system that will answer simple, known questions (e.g. account status or details) automatically.
@@ -180,6 +186,16 @@ These are the words a human agent would look for. *Number* in the ORDER list com
 **Identifying urgent cases.** An analytical model for identifying urgent cases, be they potential complaints or emergency situations, would allow for those cases to be prioritised.
 
 **Multiple languages.** Another potential improvement would be to diversify the model's training data and analytical framework by including messages and input in multiple languages.
+
+**Top-3 suggestions for the human agent.** When the model is unsure, the agent sees its three most likely categories with their confidence and picks one with a single click instead of reading and sorting from scratch. On our test set, 41 of 440 messages (9%) are below 50% confidence, and for every test message the correct category is among the model's top three.
+
+**Learning from agents' corrections.** Every correction an agent makes (a message moved to another category) is saved as a new labelled example, and the model is retrained every month on the company's real messages. The new model replaces the old one only if it scores at least as well on a fixed check set. This tackles the main limitation of this project: the synthetic data gives an upper limit, and real messages will look different.
+
+**A pilot alongside staff before going live.** For about four weeks the model predicts in the background while staff keep routing by hand. The team then compares the model's categories with the staff's, the share of messages that had to be passed on to another team, and the time to the first reply. The system goes live only when the agreement reaches a level the support managers have set in advance.
+
+**Messages with several topics.** Real customers often write about more than one thing, for example *"my order is late and I want a refund"*. Instead of one category, the model can assign every category above a confidence level (multi-label classification) and send the message to both teams, or create one linked case per topic, so that no part of the request is lost.
+
+**A concrete urgency flag.** Cormac's idea of identifying urgent cases can start simply: flag messages that contain swear words (124 messages in our dataset), complaints (FEEDBACK) and money problems (REFUND, PAYMENT), and put them in a priority queue handled by experienced staff. The flag rules are reviewed regularly with the support team.
 
 ## 12. Contributions
 
