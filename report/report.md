@@ -202,7 +202,7 @@ These are the words a human agent would look for. *Number* in the ORDER list com
 | Group member | Main responsibilities | Evidence (sections, commits, files) | Contribution (%) |
 |---|---|---|---:|
 | Cormac | WEKA analysis of the five models (10-fold cross-validation), introduction, ethics, creative ideas | Sections 6, 10, 11; `weka/` folder |  |
-| Oleksandra | Python analysis (notebook, five models, two ways of testing, robustness checks, Python vs WEKA check), GitHub repository, report | Sections 1–9; `notebook/routing.ipynb`, `outputs/`, `report/` |  |
+| Oleksandra | Python analysis (notebook, five models, two ways of testing, robustness checks, Python vs WEKA check), GitHub repository, report; ethics additions (GDPR and EU AI Act, customer experience, effect on staff) and five creative ideas (top-3 suggestions, learning from corrections, pilot alongside staff, messages with several topics, urgency flag) | Sections 1–9, 10, 11; `notebook/routing.ipynb`, `outputs/`, `report/` |  |
 | **Total** |  |  | **100** |
 
 ## 13. Dataset credit
