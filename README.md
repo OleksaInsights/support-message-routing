@@ -77,7 +77,7 @@ support-message-routing/
 ├── report/
 │   ├── AI_For_Business_Project_Report_Final.pdf    the final report
 │   ├── AI_For_Business_Project_Report_Final.docx   the final report (Word)
-│   └── drafts/                  earlier drafts of the report
+│   └── drafts/report_v2.docx    version 2 of the report (Python and WEKA side by side)
 ├── weka/                        WEKA analysis (WEKA report, one output file per model,
 │                                J48 tree, OutputComparison.xlsx with Weka, Python and comparison sheets)
 ├── requirements.txt
