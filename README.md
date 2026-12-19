@@ -4,6 +4,8 @@ AI for Business, final project 1 (Digital4Business master's, Linköping Universi
 
 A machine learning model reads each customer support message, decides what it is about (for example an order, a refund or a payment problem) and sends it to the right support team or to a chatbot. Messages the model is unsure about go to a person.
 
+**Final report:** [PDF](report/AI_For_Business_Project_Report_Final.pdf) · [Word](report/AI_For_Business_Project_Report_Final.docx) — Appendix A (Python) and Appendix B (WEKA) are backed by the files in this repository.
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OleksaInsights/support-message-routing/blob/main/notebook/routing.ipynb)
 
 ## The business problem
@@ -57,8 +59,10 @@ Chosen model: **Naive Bayes (MultinomialNB)**: level with Random Forest in accur
 
 ```
 support-message-routing/
+├── brief/                       the Project 1 assignment brief
 ├── data/
-│   └── customer_support.csv     2,200 messages, 11 categories × 200
+│   ├── customer_support.csv     2,200 messages, 11 categories × 200 (Python)
+│   └── customer_support.arff    the same 2,200 messages for WEKA
 ├── notebook/
 │   └── routing.ipynb            the full analysis, run from start to finish
 ├── outputs/                     charts and tables created by the notebook
@@ -70,8 +74,12 @@ support-message-routing/
 │   ├── robustness_checks.csv
 │   ├── char_ngram_results.csv
 │   └── top_words_naive_bayes.csv / .png
-├── report/                      the project report (Markdown and Word)
-├── weka/                        WEKA analysis by Cormac (report, outputs, comparison sheet)
+├── report/
+│   ├── AI_For_Business_Project_Report_Final.pdf    the final report
+│   ├── AI_For_Business_Project_Report_Final.docx   the final report (Word)
+│   └── drafts/                  earlier drafts of the report
+├── weka/                        WEKA analysis (WEKA report, one output file per model,
+│                                J48 tree, OutputComparison.xlsx with Weka, Python and comparison sheets)
 ├── requirements.txt
 └── README.md
 ```
@@ -88,6 +96,11 @@ support-message-routing/
 3. Open `notebook/routing.ipynb` from the `notebook/` folder and run all cells. Charts and tables are saved to `outputs/`.
 
 The whole notebook runs in under a minute on a normal laptop; no GPU is needed.
+
+**WEKA analysis**
+1. Open WEKA, start the **Explorer** and open `data/customer_support.arff`.
+2. On the **Classify** tab, choose `meta → FilteredClassifier`. Set its filter to `StringToWordVector` (lower case, 1,000 words kept) and its classifier to one of the five models: `ZeroR`, `NaiveBayesMultinomialText` (used directly, without the filter), `J48`, `RandomForest` or `IBk`.
+3. Select **Cross-validation, 10 folds**, set `category` as the class and click **Start**. The outputs should match the files in `weka/`.
 
 ## Data and credit
 

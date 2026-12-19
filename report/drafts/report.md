@@ -19,7 +19,7 @@ A busy support team receives thousands of messages a day. If each message must b
 
 ## 2. How the system works
 
-![Routing flowchart: message → text to numbers → model → confidence check → responsible department or chatbot, or a human agent when the model is unsure](../outputs/flowchart.png)
+![Routing flowchart: message → text to numbers → model → confidence check → responsible department or chatbot, or a human agent when the model is unsure](../../outputs/flowchart.png)
 
 1. A customer message arrives.
 2. TF-IDF turns the text into numbers (word weights).
@@ -86,7 +86,7 @@ We test in two ways, because each answers a different question:
 
 Both methods give the same ranking. The test set makes Naive Bayes look clearly best (99.5%); cross-validation shows that Naive Bayes (98.6%) and Random Forest (98.4%) are level within the normal spread. The 99.5% was partly a lucky split; the honest estimate for new messages of this kind is about 98.5%.
 
-![Confusion matrix of the chosen model, Naive Bayes (MultinomialNB)](../outputs/cm_multinomial_naive_bayes.png)
+![Confusion matrix of the chosen model, Naive Bayes (MultinomialNB)](../../outputs/cm_multinomial_naive_bayes.png)
 
 The confusion matrices of all five models are in the appendix and in the `outputs/` folder.
 
@@ -161,7 +161,7 @@ Words that are much more likely in a category than in the others (Naive Bayes, M
 | 9 | reimbursements | allowed | of | penalties |
 | 10 | compensation | modalities | earn | charges |
 
-![Most important words for four categories](../outputs/top_words_naive_bayes.png)
+![Most important words for four categories](../../outputs/top_words_naive_bayes.png)
 
 These are the words a human agent would look for. *Number* in the ORDER list comes from the `{{Order Number}}` placeholder, which confirms the placeholder clue described above.
 
@@ -211,8 +211,8 @@ Bitext Innovations. (2024). *Bitext Customer Service Tagged Training Dataset for
 
 ## Appendix: confusion matrices
 
-![Baseline (DummyClassifier)](../outputs/cm_dummy_baseline.png) ![Naive Bayes (MultinomialNB)](../outputs/cm_multinomial_naive_bayes.png)
+![Baseline (DummyClassifier)](../../outputs/cm_dummy_baseline.png) ![Naive Bayes (MultinomialNB)](../../outputs/cm_multinomial_naive_bayes.png)
 
-![Decision Tree (DecisionTreeClassifier)](../outputs/cm_decision_tree.png) ![Random Forest (RandomForestClassifier)](../outputs/cm_random_forest.png)
+![Decision Tree (DecisionTreeClassifier)](../../outputs/cm_decision_tree.png) ![Random Forest (RandomForestClassifier)](../../outputs/cm_random_forest.png)
 
-![KNN, K=5 (KNeighborsClassifier)](../outputs/cm_knn_k_5.png)
+![KNN, K=5 (KNeighborsClassifier)](../../outputs/cm_knn_k_5.png)
