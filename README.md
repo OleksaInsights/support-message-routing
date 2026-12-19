@@ -10,15 +10,16 @@ A machine learning model reads each customer support message, decides what it is
 
 ## The business problem
 
-A busy support team receives thousands of messages a day. If each message must be read and forwarded by hand, customers wait longer, staff spend time on sorting instead of solving, and some messages reach the wrong team. A message that lands with the wrong team is read twice, passed on and started again, so the customer waits even longer and staff time is spent twice.
+Customer support teams often process thousands of customer queries per day. If each message must be processed by a team member, customers can experience delays in response times. Staff spend more of their time sorting and classifying queries than answering them, and miscategorised queries may not be answered in a timely manner.
 
-**Who is affected**
-- **Customers** wait longer for an answer, and a refund or payment problem that sits in the wrong queue can turn into a complaint or a lost customer.
-- **Support staff** spend their time sorting and forwarding instead of solving problems.
-- **The business** pays for this manual work and risks lower customer satisfaction.
+**Who is affected?**
+- **Customers** not receiving timely responses to their queries. Slow or misdirected answers leave customers frustrated, often forcing them to contact the company a second time or to repeat their problem to several members of staff, which damages their overall experience of the company.
+- **Support staff** spending their time categorizing queries instead of resolving those queries.
+- **The business**, as dissatisfied customers are less likely to return, to recommend the company to others or to renew their contracts, and more likely to switch to a competitor (churn). Delayed responses and miscategorised queries therefore put customer satisfaction, loyalty and, ultimately, revenue at risk, in addition to the cost of the manual work required to sort the queries.
 
-**What routing brings**
-A tool that parses customer support messages and identifies those that need escalation to a staff member. Simple, common questions are routed automatically to the department responsible for the case (for example billing or logistics) or answered by a chatbot, while unclear or urgent messages go to a person. This should result in speedy resolution of client queries and make sure that the most urgent ones are dealt with in a timely manner, which supports customer satisfaction. The expected benefits are faster replies, lower costs, and staff who are free for difficult cases.
+## The solution
+
+A tool that parses customer support messages, answering routine and frequently asked questions, and identifying customer queries that require escalation to a staff member. This will facilitate speedy resolution of customer queries and ensure that the most urgent cases are prioritised, resulting in more efficient handling of customer queries and greater staff and customer satisfaction.
 
 ## How the system works
 
