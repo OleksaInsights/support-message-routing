@@ -4,7 +4,7 @@ AI for Business, final project 1 (Digital4Business master's, Linköping Universi
 
 A machine learning model reads each customer support message, decides what it is about (for example an order, a refund or a payment problem) and sends it to the right support team or to a chatbot. Messages the model is unsure about go to a person.
 
-**Final report:** [PDF](report/AI_For_Business_Project_Report_Final.pdf) · [Word](report/AI_For_Business_Project_Report_Final.docx) — Appendix A (Python) and Appendix B (WEKA) are backed by the files in this repository.
+**Final report:** [PDF](report/AI_For_Business_Project_Report_Final.pdf) — Appendix A (Python) and Appendix B (WEKA) are backed by the files in this repository.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OleksaInsights/support-message-routing/blob/main/notebook/routing.ipynb)
 
@@ -76,7 +76,6 @@ support-message-routing/
 │   └── top_words_naive_bayes.csv / .png
 ├── report/
 │   ├── AI_For_Business_Project_Report_Final.pdf    the final report
-│   ├── AI_For_Business_Project_Report_Final.docx   the final report (Word)
 │   └── drafts/report_v2.docx    version 2 of the report (Python and WEKA side by side)
 ├── weka/                        WEKA analysis (WEKA report, one output file per model,
 │                                J48 tree, OutputComparison.xlsx with Weka, Python and comparison sheets)
